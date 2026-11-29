@@ -5,5 +5,7 @@ export async function loadTodos() {
         throw new Error('Failed to load todos')
     }
 
-    return response.json();
+    const result = await response.json();
+    if (result.error) throw new Error(result.error);
+    return result.todos ?? [];
 }

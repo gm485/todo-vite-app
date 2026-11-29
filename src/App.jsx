@@ -5,10 +5,12 @@ import PriorityTodosPage from './pages/PriorityTodosPage';
 export default function App() {
   return (
     <>
-      <nav>
-        <Link to="/">All todos</Link>
-        {' | '}
-        <Link to="/priority">Priority todos</Link>
+      <nav className="topbar" aria-label="Main navigation">
+        <Link className="brand" to="/" aria-label="Daylist home"><span className="brand-mark">✓</span> daylist</Link>
+        <div className="nav-links">
+          <Link to="/">All todos</Link>
+          <Link to="/priority">Priority</Link>
+        </div>
       </nav>
 
       <Routes>

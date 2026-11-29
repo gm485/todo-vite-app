@@ -1,4 +1,4 @@
-# todo-vite-app
+# Todo-vite-app
 
 ## Running the application
 ### Commands:
@@ -7,7 +7,7 @@
 * npm run server(port 8000)
 
 
-# 26/11/2026
+
 ## Building out a REST API
 [server folder](./server)
 
