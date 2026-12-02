@@ -10,12 +10,18 @@ const PORT = 8000
 const server = http.createServer(async (req,res) => {
     //we need to know where the request is coming from
     const reqUrl = req?.url
-    
+ 
+    const urlObj = new URL(req.url || '', `http://${req.headers.host}`);
+    const queryObj = Object.fromEntries(urlObj.searchParams)
 
 
-    if (reqUrl === "/api/todos" && req.method === 'GET') {
-        await getAllTodos(req, res);
-        
+    if (urlObj.pathname === "/api/todos" && req.method === 'GET') {
+        let filteredTodos = await getAllTodos();
+        console.log("TEST", queryObj)
+
+        sendJSONResponse(res, 200, {ok: true, todos: filteredTodos});
+        return;
+
     } else if (reqUrl === "/api/todos/priority" && req.method === "GET") {
         const { data, error } = await supabase
             .from('todos')
