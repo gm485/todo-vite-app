@@ -27,7 +27,7 @@ This is a one-to-many relationship: a todo can reference a category, and several
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | [`/api/todos`](http://localhost:8000/api/todos) | Retrieves todos (currently limited to one row). |
+| GET | [`/api/todos`](http://localhost:8000/api/todos) | Retrieves all todos. |
 | GET | [`/api/todos/priority`](http://localhost:8000/api/todos/priority) | Retrieves todos whose priority is 1. |
 | GET | [`/api/todos/:id`](http://localhost:8000/api/todos/1) | Retrieves the todo matching the ID. For example, `/api/todos/1`. |
 

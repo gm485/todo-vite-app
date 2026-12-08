@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import loadTodoId from '../lib/api/loadTodoId.js';
 
 export default function TodoPage() {
@@ -23,6 +23,7 @@ export default function TodoPage() {
     if (!todo) return <p>Todo not found</p>
     return (
         <main>
+            <Link to="/" className="btn btn-primary">Back to all todos</Link>
             <h1>{todo.title}</h1>
             <p>{todo.description}</p>
         </main>

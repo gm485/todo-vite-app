@@ -2,10 +2,11 @@ import http from 'node:http'
 import {supabase} from "./supabaseClient.js"
 import {sendJSONResponse} from "./sendJSONResponse.js"
 import {getAllTodos} from "./actions/getAllTodos.js"
+import {TodoFactory} from "./factories/todoFactory.js"
 
 const PORT = 8000
 
-
+const todoFactory = new TodoFactory();
 
 const server = http.createServer(async (req,res) => {
     //we need to know where the request is coming from
@@ -17,7 +18,6 @@ const server = http.createServer(async (req,res) => {
 
     if (urlObj.pathname === "/api/todos" && req.method === 'GET') {
         let filteredTodos = await getAllTodos();
-        console.log("TEST", queryObj)
 
         sendJSONResponse(res, 200, {ok: true, todos: filteredTodos});
         return;
@@ -29,14 +29,24 @@ const server = http.createServer(async (req,res) => {
             .eq('priority', 1);
 
         sendJSONResponse(res, 200, error ? {error: error.message} : {ok: true, todos: data});
+    
     } else if (urlObj.pathname.startsWith("/api/todos/") && req.method === "GET") {
+        //retrieve the ID from the URL and fetch the corresponding todo id
         const id = urlObj.pathname.split("/").pop(); // Extract the ID from the URL
         const { data, error } = await supabase
             .from('todos')
-            .select('*')
+            .select('*, categories(*)')
             .eq('id', id);
+            
+            if (error) {
+                sendJSONResponse(res, 500, {error: error.message});
+                return;
+            }
 
-        sendJSONResponse(res, 200, error ? {error: error.message} : {ok: true, todos: data});
+            const todos = (data ?? []).map((row) => 
+            todoFactory.createTodoFromRow(row))
+
+            sendJSONResponse(res, 200, {ok: true, todos: todos});
     }
     else {
         sendJSONResponse(res, 404, {error: "not found", message: "the route does not exist"})
