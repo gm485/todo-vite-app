@@ -29,8 +29,8 @@ const server = http.createServer(async (req,res) => {
             .eq('priority', 1);
 
         sendJSONResponse(res, 200, error ? {error: error.message} : {ok: true, todos: data});
-    } else if (reqUrl === "/api/todos/:id") {
-        const id = reqUrl.split("/").pop(); // Extract the ID from the URL
+    } else if (urlObj.pathname.startsWith("/api/todos/") && req.method === "GET") {
+        const id = urlObj.pathname.split("/").pop(); // Extract the ID from the URL
         const { data, error } = await supabase
             .from('todos')
             .select('*')

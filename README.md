@@ -15,30 +15,34 @@ npm run dev     # frontend on port 5173
 npm run server  # API on port 8000
 ```
 
-## REST API
+The API server reads its Supabase connection settings from `.env.local`.
 
-The API server is in the [server folder](./server).
+## Database relationship
+
+The app uses Supabase tables named `todos` and `categories`. The database was extended with a `categories` table, and the existing `todos` table now has a `categories_id` column. A foreign key connects `todos.categories_id` to `categories.id`.
+
+This is a one-to-many relationship: a todo can reference a category, and several todos can reference the same category. To categorize a todo, set its `categories_id` to the `id` of an existing row in `categories`. The category rows and relationship were set up in Supabase; this repository does not include a database migration for those changes.
+
+## REST API
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | GET | [`/api/todos`](http://localhost:8000/api/todos) | Retrieves todos (currently limited to one row). |
 | GET | [`/api/todos/priority`](http://localhost:8000/api/todos/priority) | Retrieves todos whose priority is 1. |
+| GET | [`/api/todos/:id`](http://localhost:8000/api/todos/1) | Retrieves the todo matching the ID. For example, `/api/todos/1`. |
 
-## Learning exercise: path parameters
+The single-todo endpoint reads the ID from the path and queries the `todos` table. Responses use a `todos` array, so a request for one ID returns an array with that todo (or an empty array if no row matches).
 
-Next, practice adding an endpoint that retrieves one todo by its ID:
+## Frontend routes
 
-```text
-GET /api/todos/:id
-```
+| Route | Page |
+| --- | --- |
+| `/` | Todo list |
+| `/priority` | Priority todos |
+| `/todos/:id` | A single todo, loaded from `GET /api/todos/:id` |
 
-Here, `:id` is a path parameter. For example, a request to `/api/todos/42` supplies `42` as the ID. This differs from a query parameter, which would look like `/api/todos?id=42`.
+For example, visit `http://localhost:5173/todos/1` to load the todo with ID `1`. The page reads the ID from the route and uses `src/lib/api/loadTodoId.js` to fetch it from the API.
 
-Work through it in small steps:
+## Path parameters and query parameters
 
-1. Add a row to the API table for `GET /api/todos/:id`.
-2. In `server/server.ts`, identify and read the ID from the requested URL.
-3. Query Supabase for that todo ID and return the todo as JSON.
-4. Add a test that requests an ID and checks the response.
-
-The endpoint is an exercise and has not been implemented yet.
+In `/api/todos/1`, `1` is a path parameter: it is part of the URL path and identifies the todo. A query parameter is passed after `?`, for example `/api/todos?priority=1`; query parameters are available from the URL's search parameters.

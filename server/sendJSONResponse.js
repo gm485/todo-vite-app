@@ -1,6 +1,4 @@
 export const sendJSONResponse = (res, statusCode, payload) => {
-    res.setHeader("Content-Type", "application/json")
-    res.statusCode = statusCode
-    res.end(JSON.stringify(payload))
-
-}
+    res.writeHead(statusCode, {'Content-Type': 'application/json'});
+    res.end(JSON.stringify(payload));
+};
