@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router';
 import TodosPage from './pages/TodosPage';
 import PriorityTodosPage from './pages/PriorityTodosPage';
+import TodoPage from './pages/TodoPage';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<TodosPage />} />
         <Route path="/priority" element={<PriorityTodosPage />} />
+        <Route path="/todos/:id" element={<TodoPage />} />
       </Routes>
     </>
   );
