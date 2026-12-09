@@ -1,12 +1,13 @@
 import {Todo} from '../models/Todo.js';
 import { TodoCreator } from './TodoCreator.js';
+import {
+    CategoryCreator,
+    type CategoryRow,
+} from './CategoryCreator.js';
+import {SupabaseCategoryCreator} from './SupabaseCategoryCreator.js'
 
 //place holder for the types of the rows in the database
-export type CategoryRow = {
-    id: number
-    name: string;
-    created_at: string;
-}
+
 
 export type TodoRow = {
     id: number;
@@ -23,11 +24,14 @@ export type TodoRow = {
 };
 
 export class TodoFactory extends TodoCreator{
+    constructor(
+        private categoryCreator: CategoryCreator = new SupabaseCategoryCreator()
+    ) {
+        super();
+    }
     createTodoFromRow(row: TodoRow): Todo {
-        const category = row.categories ? {
-            id: row.categories.id,
-            name: row.categories.name
-        } : null;
+        const category = row.categories ? 
+            this.categoryCreator.createCategoryFromRow(row.categories) : null;
 
         return new Todo(
             row.id,
@@ -40,7 +44,9 @@ export class TodoFactory extends TodoCreator{
             row.completed_at,
             row.updated_at || '',
             !!row.completed_at, // Assuming completed is true if completed_at is not null
-            row.categories_id ? category : null
+            category
         )
     }
+
+    
 }
