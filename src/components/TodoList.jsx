@@ -1,3 +1,6 @@
+import { Link } from 'react-router';
+
+
 function getTitle(todo) {
   return todo.title ?? todo.task ?? todo.name ?? todo.description ?? 'Untitled todo';
 }
@@ -20,7 +23,7 @@ export default function TodoList({ todos }) {
               {complete ? '✓' : ''}
             </span>
             <div className="todo-copy">
-              <span className={`todo-title${complete ? ' is-complete' : ''}`}>{getTitle(todo)}</span>
+              <Link to={`/todos/${todo.id}`} className={`todo-title${complete ? ' is-complete' : ''}`}>{getTitle(todo)}</Link>
               {todo.created_at && (
                 <span className="todo-date">
                   Added {new Date(todo.created_at).toLocaleDateString()}
