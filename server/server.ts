@@ -3,10 +3,12 @@ import {supabase} from "./supabaseClient.js"
 import {sendJSONResponse} from "./sendJSONResponse.js"
 import {getAllTodos} from "./actions/getAllTodos.js"
 import {TodoFactory} from "./factories/todoFactory.js"
+import {SupabaseCategoryCreator} from "./factories/SupabaseCategoryCreator.js";
 
 const PORT = 8000
 
 const todoFactory = new TodoFactory();
+const categoryCreator = new SupabaseCategoryCreator();
 
 const server = http.createServer(async (req,res) => {
     //we need to know where the request is coming from
@@ -47,6 +49,20 @@ const server = http.createServer(async (req,res) => {
             todoFactory.createTodoFromRow(row))
 
             sendJSONResponse(res, 200, {ok: true, todos: todos});
+    } else if (urlObj.pathname === "/api/categories" && req.method === "GET"){
+        const { data, error } = await supabase
+            .from('categories')
+            .select('*');
+
+            if (error) {
+                sendJSONResponse(res, 500, {error: error.message});
+                return;
+            }
+
+            const categories = (data ?? []).map( (row) => 
+                categoryCreator.createCategoryFromRow(row)
+        );
+            sendJSONResponse(res, 200, {ok: true, categories: categories});
     }
     else {
         sendJSONResponse(res, 404, {error: "not found", message: "the route does not exist"})
